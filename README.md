@@ -4,7 +4,7 @@ TorBox 0.1.0 is a community download client for Scryer 0.23.1. One native plugin
 
 ## GitHub installation
 
-Add `https://github.com/mukw-labs/scryer-torbox-plugin` in Scryer's manual repository installer, or download the **.wasm.zst** for manual upload. [Release assets](https://github.com/mukw-labs/scryer-torbox-plugin/releases/latest)
+In Scryer 0.23.1, open **Plugins → manual upload** and select the published WebAssembly file. The repository installer on that version rejects the redirect GitHub sends for its latest-release catalog. [Download the 0.1.0 plugin](https://github.com/mukw-labs/scryer-torbox-plugin/releases/download/plugins-v3%2Ftorbox%2Fv0.1.0/scryer-torbox-0.1.0.wasm.zst) · [All release assets](https://github.com/mukw-labs/scryer-torbox-plugin/releases/latest)
 
 Build the companion directly from the same public release tag:
 
@@ -46,7 +46,7 @@ You need a TorBox API key, a Scryer administrator account, Docker with Compose, 
 
 5. Mount the download directory in Scryer. The simplest setup mounts the same host directory as `/downloads` in both containers. If Scryer uses `/data/inbox`, configure its remote path mapping for this client from `/downloads` to `/data/inbox`. Set a separate library root, for example `/library/movies` or `/library/tv`. Enable completed-download handling in Scryer. Grab an authorised release and check its destination and library import in Activity.
 
-When a maintainer publishes the repository's version tag (for example `plugins-v3/torbox/v0.1.0`) from GitHub, Scryer's manual repository installer can also use that repository URL. It verifies a v3 catalog and Sigstore bundles bound to the repository and workflow. The GitHub workflow creates those assets at release time.
+The GitHub release includes the v3 catalog, artifact checksums and Sigstore signature bundles. The release workflow signs them with its GitHub repository identity.
 
 ## Acquisition and import
 
