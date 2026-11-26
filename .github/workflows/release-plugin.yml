@@ -1,5 +1,11 @@
 name: Sign and release TorBox
 on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing plugin release tag
+        type: string
+        required: true
   push:
     tags: ['plugins-v3/torbox/v*']
 permissions:
@@ -7,8 +13,12 @@ permissions:
 jobs:
   tests:
     uses: ./.github/workflows/ci.yml
+    with:
+      release_tag: ${{ inputs.release_tag || github.ref_name }}
   release:
     needs: tests
+    env:
+      RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -16,6 +26,8 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.RELEASE_TAG }}
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
         with:
           name: validated-plugin
@@ -24,7 +36,7 @@ jobs:
         run: |
           cd dist/release
           sha256sum -c SHA256SUMS
-          test "$GITHUB_REF_NAME" = "plugins-v3/torbox/v$(jq -r .version descriptor.json)"
+          test "$RELEASE_TAG" = "plugins-v3/torbox/v$(jq -r .version descriptor.json)"
           test "$GITHUB_REPOSITORY" = "$(jq -r '.plugins[0].required_signer.github_repository' catalog-v3.json)"
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
@@ -32,12 +44,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version="${GITHUB_REF_NAME##*/v}"
+          version="${RELEASE_TAG##*/v}"
           registry_image="ghcr.io/${GITHUB_REPOSITORY,,}:$version"
           printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           platforms=linux/amd64,linux/arm64
           labels=(--label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
-                  --label "org.opencontainers.image.revision=$GITHUB_SHA"
+                  --label "org.opencontainers.image.revision=$(git rev-parse HEAD)"
                   --label "org.opencontainers.image.version=$version")
           docker buildx build --platform "$platforms" --provenance=false "${labels[@]}" \
             --tag "$registry_image" --push .
@@ -65,4 +77,4 @@ jobs:
       - name: Create the GitHub release for this tag
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/release/* --verify-tag --latest --title "Scryer TorBox $GITHUB_REF_NAME" --notes-file CHANGELOG.md
+        run: gh release create "$RELEASE_TAG" dist/release/* --verify-tag --latest --title "Scryer TorBox $RELEASE_TAG" --notes-file CHANGELOG.md

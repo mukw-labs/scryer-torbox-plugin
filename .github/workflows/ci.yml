@@ -4,6 +4,10 @@ on:
   push:
     branches: ['**']
   workflow_call:
+    inputs:
+      release_tag:
+        type: string
+        required: false
 permissions:
   contents: read
 jobs:
@@ -15,6 +19,8 @@ jobs:
       RUSTUP_TOOLCHAIN: 1.99.1
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ inputs.release_tag || github.sha }}
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: scryer-media/scryer-plugins
@@ -57,6 +63,7 @@ jobs:
       - name: Import a movie and season pack in the released Scryer host
         run: |
           docker compose build
+          docker pull ghcr.io/scryer-media/scryer:0.23.1
           uv run python scripts/scryer_smoke.py dist/ci/*.wasm.zst
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:

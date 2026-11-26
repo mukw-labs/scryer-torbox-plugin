@@ -18,7 +18,10 @@ import requests
 
 def docker(*args, env=None):
     return subprocess.check_output(
-        ["docker", *args], env=env, text=True, stderr=subprocess.STDOUT
+        ["docker", *args],
+        env=env,
+        text=True,
+        stderr=subprocess.STDOUT if args[0] == "logs" else None,
     ).strip()
 
 
