@@ -1,0 +1,310 @@
+{
+  "id": "torbox",
+  "name": "TorBox",
+  "version": "0.1.0",
+  "sdk_version": "3.18.0",
+  "sdk_constraint": ">=3.18.0, <4.0.0",
+  "provider": {
+    "kind": "download_client",
+    "provider_type": "torbox",
+    "config_fields": [
+      {
+        "key": "host",
+        "label": "Companion host",
+        "field_type": "string",
+        "required": true,
+        "default_value": "torbox-transfer"
+      },
+      {
+        "key": "port",
+        "label": "Companion port",
+        "field_type": "number",
+        "required": true,
+        "default_value": "8787"
+      },
+      {
+        "key": "use_ssl",
+        "label": "Connect to companion using HTTPS",
+        "field_type": "bool",
+        "required": false,
+        "default_value": "false"
+      },
+      {
+        "key": "service_token",
+        "label": "Companion access token",
+        "field_type": "password",
+        "required": true
+      },
+      {
+        "key": "api_key",
+        "label": "TorBox API key",
+        "field_type": "password",
+        "required": true
+      },
+      {
+        "key": "instance",
+        "label": "Client instance name",
+        "field_type": "string",
+        "required": true,
+        "help_text": "Choose a unique, permanent name for this client on the companion."
+      },
+      {
+        "key": "enable_torrents",
+        "label": "Enable torrent acquisition",
+        "field_type": "bool",
+        "required": false,
+        "default_value": "true"
+      },
+      {
+        "key": "enable_usenet",
+        "label": "Enable Usenet when eligible",
+        "field_type": "bool",
+        "required": false,
+        "default_value": "true"
+      },
+      {
+        "key": "cached_only",
+        "label": "Only acquire cached releases",
+        "field_type": "bool",
+        "required": false,
+        "default_value": "false"
+      },
+      {
+        "key": "queue_capacity",
+        "label": "Queue at account capacity",
+        "field_type": "bool",
+        "required": false,
+        "default_value": "true"
+      },
+      {
+        "key": "allow_zip",
+        "label": "Allow TorBox to package large torrents as ZIP",
+        "field_type": "bool",
+        "required": false,
+        "default_value": "false"
+      },
+      {
+        "key": "seed",
+        "label": "Torrent seeding",
+        "field_type": "select",
+        "required": false,
+        "default_value": "default",
+        "options": [
+          {
+            "value": "default",
+            "label": "Account default"
+          },
+          {
+            "value": "1",
+            "label": "Automatic"
+          },
+          {
+            "value": "2",
+            "label": "Seed"
+          },
+          {
+            "value": "3",
+            "label": "Do not seed"
+          }
+        ]
+      },
+      {
+        "key": "post_processing",
+        "label": "Usenet post-processing",
+        "field_type": "select",
+        "required": false,
+        "default_value": "-1",
+        "options": [
+          {
+            "value": "-1",
+            "label": "TorBox default"
+          },
+          {
+            "value": "0",
+            "label": "None"
+          },
+          {
+            "value": "1",
+            "label": "Repair"
+          },
+          {
+            "value": "2",
+            "label": "Repair and unpack"
+          },
+          {
+            "value": "3",
+            "label": "Repair, unpack and delete source archives"
+          }
+        ]
+      },
+      {
+        "key": "poll_seconds",
+        "label": "Remote poll interval (seconds)",
+        "field_type": "number",
+        "required": false,
+        "default_value": "30"
+      },
+      {
+        "key": "torrent_hour",
+        "label": "New torrents per hour",
+        "field_type": "number",
+        "required": false,
+        "default_value": "30"
+      },
+      {
+        "key": "usenet_hour",
+        "label": "New NZBs per hour",
+        "field_type": "number",
+        "required": false,
+        "default_value": "30"
+      },
+      {
+        "key": "torrent_slots",
+        "label": "Active remote torrent limit",
+        "field_type": "number",
+        "required": false,
+        "default_value": "0",
+        "help_text": "Zero delegates capacity to the account."
+      },
+      {
+        "key": "usenet_slots",
+        "label": "Active remote Usenet limit",
+        "field_type": "number",
+        "required": false,
+        "default_value": "0",
+        "help_text": "Zero delegates capacity to the account."
+      },
+      {
+        "key": "combined_slots",
+        "label": "Combined remote limit",
+        "field_type": "number",
+        "required": false,
+        "default_value": "0",
+        "help_text": "Zero delegates capacity to the account."
+      },
+      {
+        "key": "pause_acquisition",
+        "label": "Hold new remote submissions",
+        "field_type": "bool",
+        "required": false,
+        "default_value": "false"
+      },
+      {
+        "key": "remote_cleanup",
+        "label": "Delete owned remote job after import",
+        "field_type": "bool",
+        "required": false,
+        "default_value": "false",
+        "help_text": "Requires an exact ownership marker. May stop remote seeding."
+      },
+      {
+        "key": "async_create",
+        "label": "Submit asynchronously and reconcile by job marker",
+        "default_value": "false",
+        "field_type": "bool"
+      },
+      {
+        "key": "remote_remove",
+        "label": "Delete owned remote job on explicit removal",
+        "default_value": "false",
+        "field_type": "bool"
+      },
+      {
+        "key": "directory",
+        "label": "Download subdirectory",
+        "field_type": "string",
+        "help_text": "Optional path relative to the companion download mount."
+      },
+      {
+        "key": "split_protocols",
+        "label": "Separate protocol directories",
+        "field_type": "bool",
+        "help_text": "Place torrent and Usenet jobs in their own subdirectories.",
+        "default_value": "true"
+      },
+      {
+        "key": "min_file_bytes",
+        "label": "Minimum file size",
+        "field_type": "number",
+        "help_text": "Zero keeps all files, including small subtitle sidecars.",
+        "default_value": "0"
+      },
+      {
+        "key": "exclude_extensions",
+        "label": "Excluded extensions",
+        "field_type": "string",
+        "help_text": "Comma-separated file extensions. Empty keeps all."
+      },
+      {
+        "key": "exclude_samples",
+        "label": "Exclude sample files",
+        "field_type": "bool",
+        "help_text": "Skip files with a separate sample token in their basename.",
+        "default_value": "false"
+      },
+      {
+        "key": "local_jobs",
+        "label": "Concurrent local jobs for this client",
+        "field_type": "number",
+        "help_text": "Also bounded by the companion-wide worker limit.",
+        "default_value": "2"
+      },
+      {
+        "key": "local_files",
+        "label": "Concurrent local files for this client",
+        "field_type": "number",
+        "help_text": "Also bounded by the companion-wide file limit.",
+        "default_value": "2"
+      },
+      {
+        "key": "local_speed",
+        "label": "Client bandwidth limit (bytes/s)",
+        "field_type": "number",
+        "help_text": "Zero uses the companion-wide bandwidth policy.",
+        "default_value": "0"
+      },
+      {
+        "key": "discard_partials",
+        "label": "Clean partial files on explicit removal",
+        "field_type": "bool",
+        "help_text": "Only the private staging files for that job are eligible.",
+        "default_value": "false"
+      }
+    ],
+    "accepted_inputs": [
+      "torrent_bytes",
+      "magnet_uri",
+      "torrent_file",
+      "nzb"
+    ],
+    "isolation_modes": [
+      "category"
+    ],
+    "capabilities": {
+      "pause": true,
+      "resume": true,
+      "remove": true,
+      "mark_imported": true,
+      "mark_imported_non_destructive": true,
+      "client_status": true,
+      "test_connection": true,
+      "category_scoped_feedback": true,
+      "torrent": {
+        "supported_sources": [
+          "torrent_bytes",
+          "magnet_uri",
+          "torrent_file"
+        ],
+        "preferred_sources": [
+          "torrent_bytes",
+          "magnet_uri",
+          "torrent_file"
+        ],
+        "isolation_modes": [
+          "category"
+        ],
+        "reports_content_paths": true
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+services:
+  torbox-transfer:
+    image: "${TRANSFER_IMAGE:-scryer-torbox-transfer:0.1.0}"
+    build: .
+    restart: unless-stopped
+    user: "${PUID:-1000}:${PGID:-1000}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    ports:
+      - "127.0.0.1:${TRANSFER_PORT:-8787}:8787"
+    environment:
+      TRANSFER_JOBS: "${TRANSFER_JOBS:-2}"
+      TRANSFER_FILES: "${TRANSFER_FILES:-2}"
+      TRANSFER_BANDWIDTH: "${TRANSFER_BANDWIDTH:-0}"
+      TRANSFER_FREE_BYTES: "${TRANSFER_FREE_BYTES:-10737418240}"
+    volumes:
+      - "${STATE_PATH:-./state}:/state"
+      - "${DOWNLOAD_PATH:-./downloads}:/downloads"
+    secrets: [transfer_token]
+    stop_grace_period: 45s
+secrets:
+  transfer_token:
+    file: "${TOKEN_PATH:-./secrets/transfer_token}"

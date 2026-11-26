@@ -1,0 +1,65 @@
+name: Plugin and transfer tests
+on:
+  pull_request:
+  push:
+    branches: ['**']
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    env:
+      CARGO_BUILD_JOBS: '2'
+      CARGO_INCREMENTAL: '0'
+      RUSTUP_TOOLCHAIN: 1.99.1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: scryer-media/scryer-plugins
+          ref: 71342570dabae156f5e0f4df43130460716d6824
+          path: .upstream
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: 0.11.6
+      - name: Install build tools
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal --component rustfmt,clippy --target wasm32-wasip2
+          sudo apt-get update
+          sudo apt-get install -y zstd ffmpeg
+          cd "$RUNNER_TEMP"
+          archive=wasm-tools-1.253.0-x86_64-linux.tar.gz
+          curl -fsSLO "https://github.com/bytecodealliance/wasm-tools/releases/download/v1.253.0/$archive"
+          echo "4e2898f7ca3bd0536218ed9b7b36ff7b86954c57ae0e6272fde69728cbe01088  $archive" | sha256sum -c -
+          tar -xzf "$archive"
+          echo "$RUNNER_TEMP/wasm-tools-1.253.0-x86_64-linux" >> "$GITHUB_PATH"
+      - name: Test and audit the companion
+        run: |
+          uv sync --locked --python 3.12
+          uv run ruff check companion tests scripts
+          uv run ruff format --check companion tests scripts
+          uv run pytest -q
+          uv export --locked --no-dev --no-emit-project -o "$RUNNER_TEMP/runtime-requirements.txt"
+          uv run pip-audit --disable-pip --no-deps -r "$RUNNER_TEMP/runtime-requirements.txt"
+      - name: Check the component and official host conformance
+        run: |
+          cargo fmt --manifest-path plugin/Cargo.toml --check
+          cargo clippy --locked --manifest-path plugin/Cargo.toml --all-targets -- -D warnings
+          cargo test --locked --manifest-path plugin/Cargo.toml
+          cargo install --locked cargo-audit
+          cargo audit --file plugin/Cargo.lock
+      - name: Validate and compress with the official packager
+        run: |
+          cargo run --locked --manifest-path .upstream/xtask/Cargo.toml --profile xtask-release -- plugin validate "$GITHUB_WORKSPACE/plugin"
+          uv run python scripts/package.py dist/ci --repository "$GITHUB_REPOSITORY"
+          (cd dist/ci && sha256sum -c SHA256SUMS)
+      - name: Import a movie and season pack in the released Scryer host
+        run: |
+          docker compose build
+          uv run python scripts/scryer_smoke.py dist/ci/*.wasm.zst
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: validated-plugin
+          path: dist/ci/
+          retention-days: 7
